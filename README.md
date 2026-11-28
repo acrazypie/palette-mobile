@@ -1,9 +1,11 @@
 # palette-mobile
 
 iOS and Android apps for [Palette](https://github.com/acrazypie/colorPaletteGenerator), the colour palette generator, built with Capacitor.
-The generator itself will live in the `web/` submodule and is never edited from here.
+The generator itself lives in the `web/` submodule and is never edited from here.
 
-> **Status: Phase 1 done (scaffold).** The generator runs unchanged inside the app on Android.
+> **Status: Phase 3 done (native integration).** The generator runs inside the app on Android with
+> native storage, clipboard, file export, share, haptics, back button, status bar and splash.
+> iOS has never been built (see [`docs/IOS-TODO.md`](docs/IOS-TODO.md)).
 > Next phases are in [`docs/PLAN.md`](docs/PLAN.md); the repo follows the same shape as
 > [color-game-mobile](https://github.com/acrazypie/color-game-mobile)
 > and [sudoku-mobile](https://github.com/acrazypie/sudoku-mobile).
@@ -19,7 +21,7 @@ npm ci
 
 | Command | What it does |
 |---|---|
-| `npm run build` | copies the generator from `web/` into `www/` (and injects `native/` once it exists) |
+| `npm run build` | copies the generator from `web/` into `www/` and injects `native/` |
 | `npm run sync` | build + `cap sync` (copies into the native projects) |
 | `npm run android` | sync + open Android Studio |
 | `npm run ios` | sync + open Xcode (macOS only) |
@@ -46,19 +48,31 @@ Now:
 - `web/` — the generator (submodule, public repo)
 - `scripts/build-web.mjs` — the copy step (no bundler); ships `index.html`, `css/`, `js/`, `lang/`, `fonts/`, `icons/` only
 - `scripts/preview-stub.js` — fake Capacitor for `PREVIEW` builds
+- `native/bridge.js` — storage (Preferences, `window.PaletteStorage`), clipboard, file export and share, haptics (`window.PaletteNative`), Android back button, status bar, splash
+- `native/app.css` — app-only CSS (no selection/callout/overscroll), scoped to `html[data-platform="ios|android"]`; the generator's own CSS already handles safe areas
+- `android/app/src/main/java/com/egenesio/palette/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
+- `docs/IOS-TODO.md` — what's needed to build and test on iOS
 - `android/`, `ios/` — generated native projects (committed), app id `com.egenesio.palette`
 
 Planned:
 
 - `scripts/make-assets.mjs` — draws the app icon into `assets/` for `capacitor-assets`
-- `native/bridge.js` — storage (Preferences), haptics, clipboard, share, file export, back button, status bar, splash
 - `native/ui.js` — app-only markup hooks: top/bottom bars, Settings, sheets
 - `native/strings.js` — app-only strings in the generator's 6 languages
 - `native/updates.js` — in-app updates on Android from GitHub releases (ported from color-game-mobile)
-- `native/app.css` — app-only CSS, scoped to `html[data-platform="ios|android"]`
 - `docs/` — plan, iOS notes, mockups
 - `store/` — Play Store listing and graphics
 - `.github/workflows/` — debug APK on push, signed APK/AAB on a `v*` tag
+
+## App behaviour
+
+- Saved values (last palette, saved palettes, prefs, theme, language) live in Preferences, mirrored to localStorage; existing localStorage is migrated on first launch. The theme is re-applied from Preferences on start, because WebView localStorage can lose its last write when the app is killed.
+- Copy uses the system clipboard (`@capacitor/clipboard`).
+- Export file and PNG: written to the app's cache directory and handed to the share sheet (`@capacitor/filesystem` + `@capacitor/share`), since `<a download>` does nothing in a WebView.
+- Share: the share sheet with the colours and the `palette.egenesio.com/#…` link.
+- Android back: closes the language menu → closes the open sheet (shades, export, image, help) → scrolls back to the top → exits.
+- The logo scrolls to the top instead of reloading the app.
+- Haptics: medium tap on Generate, light tap on lock, copy, undo/redo and unsave, selection tick while dragging, success on save. Off with `native:haptics = '0'` (Settings comes in Phase 5).
 
 ## License
 

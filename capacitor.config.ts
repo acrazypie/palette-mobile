@@ -10,6 +10,11 @@ const config: CapacitorConfig = {
       // a layout jump and lets new WebViews (>= 140) draw under the bars
       initialViewportFitValueHint: 'cover',
     },
+    SplashScreen: {
+      // native/bridge.js hides it once the palette has rendered
+      launchAutoHide: false,
+      showSpinner: false,
+    },
   },
 };
 

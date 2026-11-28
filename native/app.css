@@ -1,0 +1,40 @@
+/* app.css — app-only styles, injected by scripts/build-web.mjs after
+   css/style.css. Everything is scoped to html[data-platform="ios"|"android"],
+   so it can never affect the website (which has data-platform="web").
+   The generator's own CSS already pads the nav and the page with
+   env(safe-area-inset-*), so only the app basics live here for now;
+   the native look comes in Phase 5. */
+
+html[data-platform="ios"],
+html[data-platform="android"] {
+    /* no rubber-band / glow when scrolling past the edges */
+    overscroll-behavior: none;
+    /* no grey flash when tapping */
+    -webkit-tap-highlight-color: transparent;
+}
+
+html[data-platform="ios"] body,
+html[data-platform="android"] body {
+    overscroll-behavior: none;
+    /* no text selection or long-press callout (copy / look up / share) */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* ...except where typing or copying is expected (the export code) */
+html[data-platform] input,
+html[data-platform] textarea,
+html[data-platform] pre,
+html[data-platform] [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* images and links shouldn't be draggable or open a preview */
+html[data-platform="ios"] img,
+html[data-platform="ios"] a,
+html[data-platform="android"] img,
+html[data-platform="android"] a {
+    -webkit-user-drag: none;
+}
