@@ -110,7 +110,7 @@
         if ((t === 'light' || t === 'dark') && root.getAttribute('data-theme') !== t) {
             root.setAttribute('data-theme', t);
             var metas = document.querySelectorAll('meta[name="theme-color"]');
-            for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', t === 'light' ? '#fafafa' : '#0a0a0a');
+            for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', t === 'light' ? '#f0eee8' : '#1b1b1b');
         }
     }
 
@@ -218,12 +218,18 @@
             if (isSaved) haptic(function (h) { return h.notification({ type: 'SUCCESS' }); });
             else tap('LIGHT');
         },
+
+        // after every render: native/ui.js updates its bars from this
+        state: function (info) {
+            document.dispatchEvent(new CustomEvent('palette:state', { detail: info }));
+        },
     };
 
     // -----------------------------------------------------------------
     // Android back button:
+    //   an app layer open (picker, menu, edit sheet, Saved, Settings) → close it
     //   language menu open → close it
-    //   a sheet open (shades, export, image, help) → close it
+    //   a sheet open (export, image, shades, help) → close it
     //   scrolled down → back to the top
     //   at the top → exit
     // -----------------------------------------------------------------
@@ -233,6 +239,7 @@
         } catch (e) {}
     }
     onApp('backButton', function () {
+        if (window.PaletteUI && window.PaletteUI.back()) return;
         var menu = document.getElementById('lang-menu');
         if (menu && menu.classList.contains('show')) {
             menu.classList.remove('show');
@@ -266,8 +273,8 @@
         var dark = root.getAttribute('data-theme') !== 'light';
         if (P.StatusBar) quiet(P.StatusBar.setStyle({ style: dark ? 'DARK' : 'LIGHT' }));
         // Android only: colour of the strips behind the system bars on older
-        // WebViews (same colours as --bg in css/style.css)
-        if (P.WindowBackground) quiet(P.WindowBackground.setColor({ color: dark ? '#0a0a0a' : '#fafafa' }));
+        // WebViews (same colours as --bg in native/app.css)
+        if (P.WindowBackground) quiet(P.WindowBackground.setColor({ color: dark ? '#1b1b1b' : '#f0eee8' }));
     }
     new MutationObserver(syncStatusBar).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 

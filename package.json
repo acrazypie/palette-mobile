@@ -9,7 +9,7 @@
     "sync": "npm run build && npx cap sync",
     "ios": "npm run sync && npx cap open ios",
     "android": "npm run sync && npx cap open android",
-    "assets": "node scripts/make-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#0a0a0a' --iconBackgroundColorDark '#0a0a0a' --splashBackgroundColor '#fafafa' --splashBackgroundColorDark '#0a0a0a'"
+    "assets": "node scripts/make-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#0a0a0a' --iconBackgroundColorDark '#0a0a0a' --splashBackgroundColor '#f0eee8' --splashBackgroundColorDark '#1b1b1b'"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

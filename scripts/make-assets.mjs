@@ -59,11 +59,12 @@ const render = (doc, file, { opaque = false } = {}) => {
   return (opaque ? img.removeAlpha() : img).png().toFile(join(out, file));
 };
 
-// Colours: the generator's own neutrals and its mandarin accent (DESIGN.md);
+// Colours: the icon keeps the generator's near-black; the splash uses the app's
+// page backgrounds (Slate's neutrals, native/app.css) and the mandarin accent;
 // the light theme uses the darker accent shade, as css/style.css does.
 const ICON = { bg: '#0A0A0A', cells: '#5C5C66', accent: '#FF9466' };
-const DARK = { bg: '#0A0A0A', cells: '#5C5C66', accent: '#FF9466' };
-const LIGHT = { bg: '#FAFAFA', cells: '#8A8A94', accent: '#C2410C' };
+const DARK = { bg: '#1B1B1B', cells: '#5C5C66', accent: '#FF9466' };
+const LIGHT = { bg: '#F0EEE8', cells: '#8A8A94', accent: '#C2410C' };
 
 // iOS + legacy Android icon: the mark on a full square (iOS rounds the
 // corners itself and rejects transparency), 1024px

@@ -3,7 +3,7 @@
 iOS and Android apps for [Palette](https://github.com/acrazypie/colorPaletteGenerator), the colour palette generator, built with Capacitor.
 The generator itself lives in the `web/` submodule and is never edited from here.
 
-> **Status: Phase 4 done (icons and splash).** The generator runs inside the app on Android with
+> **Status: Phase 5 done (native look).** The generator runs inside the app on Android with
 > native storage, clipboard, file export, share, haptics, back button, status bar and splash.
 > iOS has never been built (see [`docs/IOS-TODO.md`](docs/IOS-TODO.md)).
 > Next phases are in [`docs/PLAN.md`](docs/PLAN.md); the repo follows the same shape as
@@ -50,15 +50,16 @@ Now:
 - `scripts/preview-stub.js` — fake Capacitor for `PREVIEW` builds
 - `scripts/make-assets.mjs` — draws the app icon (Palette's five-bar logo in Slate's icon style: grey bars, the middle one in mandarin with a halo) into `assets/` (icon, adaptive layers, light/dark splash) for `capacitor-assets`, and writes the Android 12+ splash icon `res/drawable(-night)/splash_mark.xml` and `res/values(-night)/splash_colors.xml` from the same numbers. The website keeps its own favicon
 - `native/bridge.js` — storage (Preferences, `window.PaletteStorage`), clipboard, file export and share, haptics (`window.PaletteNative`), Android back button, status bar, splash
-- `native/app.css` — app-only CSS (no selection/callout/overscroll), scoped to `html[data-platform="ios|android"]`; the generator's own CSS already handles safe areas
+- `native/ui.js` — the app's interface around the generator (see `docs/mockups`): top bar (iOS glass capsules; Android top app bar + overflow menu), a chip row (base colour, the generator's own harmony select and stepper, photo, vision), colour bands (tap the hex to copy, tap the band to edit, hold to drag), bottom bar (iOS Save · Generate · Export; Android bottom app bar + Generate FAB), Edit colour sheet (hex, HSL sliders, shades, contrast), Saved page (the generator's own list, moved), Settings (iOS sheet, Android page) and pickers. It only calls `window.Palette` and the generator's own controls, so history, saving and the link behave as on the website
+- `native/strings.js` — the app-only strings in the generator's 6 languages (follows `<html lang>`; everything the website already says comes from its own lang files)
+- `native/app.css` — app-only CSS, scoped to `html[data-platform="ios|android"]`: Slate's neutrals (`#1b1b1b` / `#f0eee8`), mandarin accent, system font for the interface, Syne for hex codes and titles; restyles the generator's bands and dialogs as native sheets
+- `docs/mockups/` — the Phase 5 design, iOS and Android; `node docs/mockups/src/make.mjs` renders them again (headless Chrome)
 - `android/app/src/main/java/com/egenesio/palette/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
 - `docs/IOS-TODO.md` — what's needed to build and test on iOS
 - `android/`, `ios/` — generated native projects (committed), app id `com.egenesio.palette`
 
 Planned:
 
-- `native/ui.js` — app-only markup hooks: top/bottom bars, Settings, sheets
-- `native/strings.js` — app-only strings in the generator's 6 languages
 - `native/updates.js` — in-app updates on Android from GitHub releases (ported from color-game-mobile)
 - `docs/` — plan, iOS notes, mockups
 - `store/` — Play Store listing and graphics
@@ -72,7 +73,11 @@ Planned:
 - Share: the share sheet with the colours and the `palette.egenesio.com/#…` link.
 - Android back: closes the language menu → closes the open sheet (shades, export, image, help) → scrolls back to the top → exits.
 - The logo scrolls to the top instead of reloading the app.
-- Haptics: medium tap on Generate, light tap on lock, copy, undo/redo and unsave, selection tick while dragging, success on save. Off with `native:haptics = '0'` (Settings comes in Phase 5).
+- Haptics: medium tap on Generate, light tap on lock, copy, undo/redo and unsave, selection tick while dragging, success on save. Settings › Haptics (`native:haptics`).
+- Edit colour drives the swatch's own hidden colour input, so a whole edit is one undo step; Cancel (Android) puts the colour back and leaves no undo step. The base colour chip opens the same sheet for the base colour.
+- Hold a band to drag it (forwarded to the generator's drag handle); hold a saved palette to show its delete button.
+- Settings: Haptics, Shake to generate (`native:shake`, devicemotion; iOS asks for motion access when it is turned on), Copy colours as HEX/RGB/HSL (the generator's own setting), Appearance System/Light/Dark (System clears the saved `theme`), Accent (`native:accent`: mandarin by default, or Slate's teal, lime, violet, amber, sage, pink, coral, periwinkle, chalk), Language, links to the website and Ko-fi.
+- Android back: closes a picker / menu / Edit colour / Saved / Settings first, then the generator's sheets, then exits.
 
 ## License
 

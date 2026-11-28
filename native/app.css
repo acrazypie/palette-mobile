@@ -1,40 +1,769 @@
 /* app.css — app-only styles, injected by scripts/build-web.mjs after
    css/style.css. Everything is scoped to html[data-platform="ios"|"android"],
    so it can never affect the website (which has data-platform="web").
-   The generator's own CSS already pads the nav and the page with
-   env(safe-area-inset-*), so only the app basics live here for now;
-   the native look comes in Phase 5. */
+   Follows docs/mockups: Slate's neutrals, mandarin accent (nine more in
+   Settings), system font for the interface, Syne for hex codes and titles,
+   DM Mono for code. Markup hooks (.app-*) come from native/ui.js; the
+   generator's own elements (.sw, #strip, dialogs…) are restyled in place. */
 
-html[data-platform="ios"],
-html[data-platform="android"] {
-    /* no rubber-band / glow when scrolling past the edges */
+/* ═══ 0. BASICS ══════════════════════════════════════════════════════ */
+
+html:is([data-platform="ios"], [data-platform="android"]) {
+    --st: max(env(safe-area-inset-top), var(--preview-top, 0px));
+    --sb: max(env(safe-area-inset-bottom), var(--preview-bottom, 0px));
+    --sys: -apple-system, system-ui, "Roboto", "Segoe UI", sans-serif;
+    --top-h: 58px;
+    --ctl-h: 50px;
+    --bottom-h: 98px;
     overscroll-behavior: none;
-    /* no grey flash when tapping */
     -webkit-tap-highlight-color: transparent;
 }
-
-html[data-platform="ios"] body,
-html[data-platform="android"] body {
+html[data-platform="android"] {
+    --top-h: 64px;
+    --bottom-h: 92px;
+}
+html:is([data-platform="ios"], [data-platform="android"]) body {
     overscroll-behavior: none;
-    /* no text selection or long-press callout (copy / look up / share) */
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
+    font-family: var(--sys);
 }
-
-/* ...except where typing or copying is expected (the export code) */
 html[data-platform] input,
 html[data-platform] textarea,
-html[data-platform] pre,
-html[data-platform] [contenteditable="true"] {
+html[data-platform] pre {
     -webkit-user-select: text;
     user-select: text;
 }
-
-/* images and links shouldn't be draggable or open a preview */
-html[data-platform="ios"] img,
-html[data-platform="ios"] a,
-html[data-platform="android"] img,
-html[data-platform="android"] a {
+html:is([data-platform="ios"], [data-platform="android"]) :is(img, a) {
     -webkit-user-drag: none;
 }
+html:is([data-platform="ios"], [data-platform="android"]) :is(.btn, .sw__btn, .tab):hover {
+    transform: none;
+}
+
+/* ─── tokens: Slate's neutrals, Palette's mandarin ─── */
+html:is([data-platform="ios"], [data-platform="android"]) {
+    --bg: #1b1b1b;
+    --bg-raise: #232323;
+    --nav-bg: rgba(27, 27, 27, 0.9);
+    --surface: #262626;
+    --surface-2: #2e2e30;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-hi: rgba(255, 255, 255, 0.16);
+    --text: #efefef;
+    --mid: #9a9aa2;
+    --dim: #6a6a72;
+    --accent: #ff9466;
+    --accent-ink: #1b1b1b;
+    --accent-lo: color-mix(in srgb, var(--accent) 14%, transparent);
+    --accent-md: color-mix(in srgb, var(--accent) 24%, transparent);
+    --accent-hi: color-mix(in srgb, var(--accent) 40%, transparent);
+    --danger: #ff6b6b;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --glass: rgba(255, 255, 255, 0.1);
+    --glass-line: rgba(255, 255, 255, 0.16);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --tonal: color-mix(in srgb, var(--accent) 20%, var(--surface));
+    --on-tonal: color-mix(in srgb, var(--accent) 45%, #ffffff);
+    --outline: #6f6f78;
+    --switch-off: #3a3a3e;
+}
+html:is([data-platform="ios"], [data-platform="android"])[data-theme="light"] {
+    --bg: #f0eee8;
+    --bg-raise: #ffffff;
+    --nav-bg: rgba(240, 238, 232, 0.92);
+    --surface: #ffffff;
+    --surface-2: #e6e3dc;
+    --line: rgba(0, 0, 0, 0.08);
+    --line-hi: rgba(0, 0, 0, 0.16);
+    --text: #17171a;
+    --mid: #5e5e66;
+    --dim: #8a8a94;
+    --accent: #c2410c;
+    --accent-ink: #ffffff;
+    --accent-lo: color-mix(in srgb, var(--accent) 8%, transparent);
+    --danger: #c62828;
+    --scrim: rgba(0, 0, 0, 0.3);
+    --glass: rgba(255, 255, 255, 0.62);
+    --glass-line: rgba(20, 24, 42, 0.08);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px rgba(20, 24, 42, 0.1);
+    --tonal: color-mix(in srgb, var(--accent) 14%, #ffffff);
+    --on-tonal: color-mix(in srgb, var(--accent) 70%, #000000);
+    --outline: #b8b6b0;
+    --switch-off: #dcdad4;
+}
+html[data-platform="android"][data-theme="light"] {
+    --surface-sheet: #f7f5f0;
+}
+
+.app-i { display: block; flex: none; }
+.app-i--fill path { fill: currentColor; }
+:is(.app-top, .app-bottom-wrap, .app-layer, .app-ctl, .sheet) button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:is(.app-top, .app-bottom-wrap, .app-layer, .app-ctl) button:disabled { opacity: 0.35; cursor: default; }
+
+/* ═══ 1. LAYOUT: the website's chrome goes, the generator fills the screen ═══ */
+
+html:is([data-platform="ios"], [data-platform="android"]) :is(.nav, footer, .intro, .controls, .tools, .options, #saved > .label) {
+    display: none !important;
+}
+html:is([data-platform="ios"], [data-platform="android"]) body.app-shell {
+    height: 100svh;
+    overflow: hidden;
+    background: var(--bg);
+}
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell #main {
+    display: block;
+    max-width: none;
+    padding: calc(var(--st) + var(--top-h)) 16px 0;
+    margin: 0;
+}
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .strip-wrap {
+    height: calc(100svh - var(--st) - var(--top-h) - var(--ctl-h) - var(--bottom-h) - var(--sb));
+    margin: 0;
+}
+
+/* ═══ 2. COLOUR BANDS (the generator's .sw) ══════════════════════════ */
+
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .strip {
+    flex-direction: column;
+    height: 100%;
+    gap: 0;
+    border-radius: 22px;
+    touch-action: none;
+}
+html[data-platform="android"] .app-shell .strip { border-radius: 24px; }
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw {
+    flex: 1 1 0;
+    min-height: 0;
+    border-radius: 0;
+    padding: 0 10px 0 18px;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    cursor: pointer;
+    /* fractional band heights leave hairline seams; cover them */
+    box-shadow: 0 1px 0 var(--c);
+}
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw.dragging {
+    border-radius: 12px;
+    transform: scale(1.03);
+}
+/* tap the band = Edit colour (native/ui.js), never the hidden colour input */
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw__edit { pointer-events: none; }
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw__info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 10px;
+    align-items: center;
+    width: 100%;
+}
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw__hex {
+    grid-column: 1;
+    justify-self: start;
+    font-size: 26px;
+    letter-spacing: 0.01em;
+}
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw__hex.small { font-size: 18px; }
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw__name {
+    grid-column: 1;
+    font-family: var(--sys);
+    font-size: 13px;
+}
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw__grade {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    font-size: 11px;
+}
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .strip.many .sw__name { display: none; }
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .strip.many .sw__hex { font-size: 20px; }
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell :is(.sw__btn--shades, .sw__btn--drag, .sw__btn--remove) {
+    display: none;
+}
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw__lock {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+html:is([data-platform="ios"], [data-platform="android"]) .app-shell .sw__lock svg { width: 20px; height: 20px; }
+
+/* ═══ 3. TOP BAR ═════════════════════════════════════════════════════ */
+
+.app-top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: calc(var(--st) + var(--top-h));
+    padding: var(--st) 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg);
+}
+.app-title {
+    font-family: var(--syne);
+    font-weight: 700;
+    font-size: 21px;
+    letter-spacing: -0.01em;
+}
+/* iOS glass */
+html[data-platform="ios"] :is(.app-cap, .app-round) {
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+}
+.app-cap {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    border-radius: 22px;
+    padding: 0 2px;
+}
+.app-cap button {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+}
+.app-sep { width: 1px; height: 20px; background: var(--glass-line); }
+.app-round {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+.app-round--sm { width: 34px; height: 34px; }
+.app-round.on { color: var(--accent); }
+/* Android */
+html[data-platform="android"] .app-top { padding-left: 20px; padding-right: 4px; }
+html[data-platform="android"] .app-title { font-size: 22px; flex: 1; }
+.app-actions { display: flex; }
+.app-actions button,
+.app-icon-btn {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+}
+
+/* ═══ 4. CHIPS ═══════════════════════════════════════════════════════ */
+
+.app-ctl {
+    height: var(--ctl-h);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 2px 16px 0;
+}
+.app-ctl::-webkit-scrollbar { display: none; }
+.app-shell .app-chip {
+    flex: none;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text);
+}
+html[data-platform="android"] .app-shell .app-chip {
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid var(--outline);
+}
+.app-shell .app-chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.app-chip--base { font-family: var(--mono); font-weight: 400 !important; padding-left: 6px !important; }
+.app-dot { width: 24px; height: 24px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px var(--line-hi); }
+html[data-platform="android"] .app-dot { border-radius: 6px; }
+.app-chip--icon { width: 36px; padding: 0 !important; justify-content: center; }
+/* the generator's harmony <select>, as a chip */
+.app-shell .app-chip--select { position: relative; padding-right: 30px; }
+.app-shell .app-chip--select select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+    height: 100%;
+    outline: none;
+    /* as wide as the chosen option, not the longest one */
+    field-sizing: content;
+}
+.app-shell .app-chip--select .select-wrap__arrow { position: absolute; right: 12px; font-size: 11px; color: var(--mid); }
+/* the generator's stepper, as a chip */
+.app-shell .app-chip--step { gap: 2px; padding: 0 4px; }
+.app-shell .app-chip--step .icon-btn {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: none;
+    color: var(--text);
+}
+.app-shell .app-chip--step output { font-family: var(--syne); font-size: 15px; min-width: 18px; text-align: center; }
+
+/* ═══ 5. BOTTOM BAR ══════════════════════════════════════════════════ */
+
+.app-bottom-wrap { position: fixed; inset: auto 0 0; z-index: 50; }
+html[data-platform="ios"] .app-bottom {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--sb) + 26px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.app-generate {
+    flex: 1;
+    height: 50px;
+    border-radius: 25px !important;
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 700 !important;
+    font-size: 17px !important;
+}
+.app-generate:active, .app-fab:active, .app-primary:active { transform: scale(0.97); }
+.app-hint {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--sb) + 4px);
+    text-align: center;
+    color: var(--dim);
+    font-size: 12px;
+    padding: 0 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html[data-platform="android"] .app-bottom {
+    height: calc(80px + var(--sb));
+    padding: 0 16px var(--sb) 8px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+html[data-platform="android"][data-theme="light"] .app-bottom { background: #e8e5de; }
+.app-act { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
+.app-save.on { color: var(--accent) !important; }
+.app-fab {
+    margin-left: auto;
+    height: 56px;
+    border-radius: 16px !important;
+    padding: 0 20px !important;
+    background: var(--tonal) !important;
+    color: var(--on-tonal) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600 !important;
+    font-size: 15px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* toast above the bottom bar */
+html:is([data-platform="ios"], [data-platform="android"]) .toast {
+    bottom: calc(var(--sb) + var(--bottom-h) + 6px);
+    font-family: var(--sys);
+    border-radius: 14px;
+    background: var(--surface);
+    z-index: 2000;
+}
+
+/* ═══ 6. LAYERS (sheets, pages, pickers, menu) ═══════════════════════ */
+
+.app-layer { position: fixed; inset: 0; z-index: 1000; }
+.app-layer[hidden] { display: none; }
+.app-scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity 0.3s; }
+.app-layer.open .app-scrim { opacity: 1; }
+.app-panel {
+    position: absolute;
+    background: var(--bg);
+    color: var(--text);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transition: transform 0.36s var(--ease), opacity 0.25s;
+}
+/* sheet: from the bottom, nearly full height */
+.app-layer--sheet .app-panel {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: calc(var(--st) + 42px);
+    border-radius: 24px 24px 0 0;
+    padding: 8px 16px calc(var(--sb) + 96px);
+    transform: translateY(100%);
+}
+html[data-platform="android"] .app-layer--sheet .app-panel {
+    border-radius: 28px 28px 0 0;
+    background: var(--surface-sheet, var(--surface));
+}
+.app-layer--sheet.open .app-panel { transform: none; }
+/* page: full screen */
+.app-layer--page .app-panel {
+    inset: 0;
+    padding: var(--st) 0 calc(var(--sb) + 40px);
+    transform: translateX(100%);
+}
+html[data-platform="android"] .app-layer--page .app-panel { transform: translateY(24px); opacity: 0; }
+html[data-platform] .app-layer--page.open .app-panel { transform: none; opacity: 1; }
+.app-layer--page .app-scrim { display: none; }
+/* picker: iOS small sheet, Android dialog */
+.app-layer--picker { z-index: 1100; }
+.app-layer--picker .app-panel {
+    left: 8px;
+    right: 8px;
+    bottom: calc(var(--sb) + 8px);
+    border-radius: 20px;
+    padding: 18px 8px 8px;
+    background: var(--surface);
+    transform: translateY(120%);
+}
+html[data-platform="android"] .app-layer--picker .app-panel {
+    left: 28px;
+    right: 28px;
+    top: 50%;
+    bottom: auto;
+    border-radius: 28px;
+    padding: 24px 12px 12px;
+    background: var(--surface-sheet, var(--surface));
+    transform: translateY(-50%) scale(0.92);
+    opacity: 0;
+}
+.app-layer--picker.open .app-panel { transform: none; }
+html[data-platform="android"] .app-layer--picker.open .app-panel { transform: translateY(-50%); opacity: 1; }
+.app-picker__title { font-size: 15px; font-weight: 600; color: var(--mid); text-align: center; margin-bottom: 8px; }
+html[data-platform="android"] .app-picker__title { font-family: var(--syne); font-size: 22px; color: var(--text); text-align: left; padding: 0 12px 10px; }
+.app-picker__opt {
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 17px !important;
+    text-align: left;
+}
+.app-picker__opt span:nth-child(2) { flex: 1; }
+.app-picker__opt .app-i { color: var(--accent); }
+html[data-platform="ios"] .app-radio { display: none; }
+.app-radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--outline); position: relative; flex: none; }
+.app-picker__opt[aria-checked="true"] .app-radio { border-color: var(--accent); }
+.app-picker__opt[aria-checked="true"] .app-radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); }
+.app-picker__actions { display: flex; justify-content: flex-end; padding: 8px 4px 0; }
+/* Android overflow menu */
+.app-menu .app-scrim { background: transparent; }
+.app-menu .app-panel {
+    top: calc(var(--st) + 8px);
+    right: 8px;
+    min-width: 200px;
+    border-radius: 12px;
+    padding: 8px 0;
+    background: var(--surface-2);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    transform-origin: top right;
+    transform: scale(0.9);
+    opacity: 0;
+}
+.app-menu.open .app-panel { transform: none; opacity: 1; }
+.app-menu__item { display: block; width: 100%; text-align: left; padding: 14px 20px !important; font-size: 15px !important; }
+
+/* sheet chrome */
+.app-grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--dim); opacity: 0.6; margin: 0 auto 10px; }
+.app-handle { width: 32px; height: 4px; border-radius: 2px; background: var(--dim); opacity: 0.6; margin: 0 auto 14px; }
+.app-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 14px; }
+.app-head__title { font-size: 17px; font-weight: 700; }
+html[data-platform="android"] .app-head__title { font-family: var(--syne); font-size: 22px; flex: 1; }
+.app-spacer { visibility: hidden; box-shadow: none !important; border: 0 !important; background: none !important; }
+.app-sheet-actions {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--sb) + 24px);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.app-primary {
+    flex: 1;
+    height: 50px;
+    border-radius: 25px !important;
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    font-weight: 700 !important;
+    font-size: 17px !important;
+}
+html[data-platform="android"] .app-primary { height: 48px; font-size: 15px !important; font-weight: 600 !important; }
+.app-quiet {
+    height: 50px;
+    padding: 0 16px !important;
+    border-radius: 25px !important;
+    background: var(--surface) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600 !important;
+}
+.app-danger { color: var(--danger) !important; }
+.app-text-btn { padding: 10px 18px !important; color: var(--accent) !important; font-weight: 600 !important; }
+
+/* ═══ 7. EDIT COLOUR ═════════════════════════════════════════════════ */
+
+.app-edit-sheet.is-base :is(.app-edit-lock, .app-edit-remove) { visibility: hidden; }
+.app-edit-lock.on { color: var(--accent); }
+.app-edit__preview {
+    height: 96px;
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: background-color 0.15s;
+}
+.app-edit__hex { font-family: var(--syne); font-size: 30px; line-height: 1.05; }
+.app-edit__name { font-size: 13px; opacity: 0.75; }
+.app-field {
+    margin: 12px 0 6px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    color: var(--mid);
+}
+html[data-platform="android"] .app-field { background: transparent; border: 1px solid var(--outline); }
+.app-field input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: 0;
+    outline: none;
+    color: var(--text);
+    font: 16px var(--mono);
+    text-transform: uppercase;
+}
+.app-field span { font-size: 12px; }
+.app-slider { display: block; margin-top: 12px; }
+.app-slider__head { display: flex; justify-content: space-between; font-size: 13px; color: var(--mid); margin-bottom: 8px; }
+.app-slider__head b { color: var(--text); font: 13px var(--mono); }
+.app-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; border-radius: 14px; background: var(--track); margin: 0; touch-action: pan-y; }
+.app-range--hue { --track: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.app-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+html[data-platform="android"] .app-range { height: 16px; border-radius: 8px; margin: 12px 0; }
+html[data-platform="android"] .app-range::-webkit-slider-thumb { width: 6px; height: 40px; border-radius: 3px; border: 0; background: var(--text); }
+.app-sec { font-size: 13px; font-weight: 600; color: var(--mid); margin: 20px 4px 8px; }
+.app-shades { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+.app-shades i { height: 44px; border-radius: 8px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px; font-style: normal; }
+.app-shades small { font: 8px var(--mono); opacity: 0.8; pointer-events: none; }
+.app-shades i.cur { outline: 2px solid var(--text); outline-offset: 2px; }
+.app-contrast { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--mid); }
+.app-contrast > span { display: flex; align-items: center; gap: 6px; }
+.app-contrast i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line-hi); }
+.app-contrast b { color: var(--text); font-weight: 600; }
+
+/* ═══ 8. LISTS, SETTINGS ═════════════════════════════════════════════ */
+
+.app-list { margin-top: 14px; border-radius: 14px; background: var(--surface); overflow: hidden; }
+html[data-platform="android"] .app-list { border-radius: 20px; }
+html[data-platform="android"] .app-layer--sheet .app-list,
+html[data-platform="android"] .sheet .app-list { background: var(--bg); }
+.app-row {
+    width: 100%;
+    min-height: 50px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px !important;
+    border-bottom: 1px solid var(--line) !important;
+    font-size: 16px !important;
+    text-align: left;
+    color: var(--text) !important;
+    text-decoration: none;
+}
+html[data-platform="android"] .app-row { min-height: 56px; padding: 0 18px !important; gap: 18px; }
+.app-row:last-child { border-bottom: 0 !important; }
+.app-row > .app-i { color: var(--accent); }
+html[data-platform="android"] .app-settings .app-row > .app-i { color: var(--mid); }
+.app-row small { margin-left: auto; color: var(--mid); font-size: 12px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-row:active { background: var(--accent-lo); }
+.app-tile { width: 29px; height: 29px; border-radius: 8px; display: grid; place-items: center; color: #fff; flex: none; }
+.app-tile--accent { background: var(--accent); color: var(--accent-ink); }
+.app-value { margin-left: auto; display: flex; align-items: center; gap: 4px; color: var(--mid); font-size: 15px; }
+.app-value .app-i { color: var(--dim); }
+.app-switch {
+    margin-left: auto;
+    width: 51px;
+    height: 31px;
+    border-radius: 16px !important;
+    background: var(--switch-off) !important;
+    position: relative;
+    flex: none;
+    transition: background 0.2s;
+}
+.app-switch i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: left 0.2s var(--ease); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
+.app-switch[aria-checked="true"] { background: var(--accent) !important; }
+.app-switch[aria-checked="true"] i { left: 22px; }
+html[data-platform="android"] .app-switch { width: 52px; height: 32px; background: transparent !important; border: 2px solid var(--outline) !important; }
+html[data-platform="android"] .app-switch i { width: 16px; height: 16px; top: 6px; left: 6px; background: var(--outline); box-shadow: none; }
+html[data-platform="android"] .app-switch[aria-checked="true"] { background: var(--accent) !important; border-color: var(--accent) !important; }
+html[data-platform="android"] .app-switch[aria-checked="true"] i { width: 24px; height: 24px; top: 2px; left: 22px; background: var(--accent-ink); }
+.app-row--accent { padding-top: 14px !important; padding-bottom: 14px !important; }
+.app-swatches { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 5px; padding-left: 41px; }
+html[data-platform="android"] .app-swatches { padding-left: 40px; }
+.app-swatch { width: 24px; height: 24px; border-radius: 50% !important; background: var(--sw) !important; padding: 0; }
+html[data-theme="light"] .app-swatch { background: var(--sw-light) !important; }
+.app-swatch[aria-checked="true"] { outline: 2px solid var(--text); outline-offset: 3px; }
+.app-settings { padding: 0 0 20px; }
+html[data-platform="android"] .app-settings { padding: 0 16px 20px; }
+.app-foot { text-align: center; color: var(--dim); font-size: 12px; margin-top: 18px; }
+
+/* ═══ 9. PAGES (Saved, Android Settings) ═════════════════════════════ */
+
+.app-page-top { height: var(--top-h); display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+html[data-platform="android"] .app-page-top { padding: 0 8px; }
+.app-page-title { font-family: var(--syne); font-size: 22px; }
+.app-large { font-family: var(--syne); font-size: 34px; padding: 6px 20px 0; }
+.app-sub { color: var(--mid); font-size: 14px; padding: 2px 20px 14px; }
+.app-page-body { padding: 0 16px; }
+.app-hint--page { position: static; margin-top: 18px; }
+
+/* the generator's saved list, as cards */
+.app-shell #saved { margin: 0; padding: 0; border: 0; }
+.app-shell #saved-list { border: 0; display: flex; flex-direction: column; gap: 10px; list-style: none; }
+.app-shell #saved-list li { position: relative; border-radius: 16px; background: var(--surface); overflow: hidden; }
+html[data-platform="android"] .app-shell #saved-list li { border-radius: 20px; }
+.app-shell #saved-list .row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 14px;
+    align-items: center;
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    text-align: left;
+}
+.app-shell #saved-list .row::before { display: none; }
+.app-shell #saved-list .row:hover { padding-left: 10px; }
+.app-shell #saved-list .row.current { box-shadow: inset 0 0 0 2px var(--accent); border-radius: inherit; }
+.app-shell #saved-list .row.current .row__name::after { content: none; }
+.app-shell .row__bars { height: 52px; border-radius: 10px; }
+.app-shell .row__name { font-family: var(--sys); font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.app-shell .row__meta { font-size: 13px; }
+.app-shell #saved-list .row__del {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 84px;
+    height: auto;
+    border-radius: 0;
+    background: var(--danger) !important;
+    color: #fff !important;
+    display: grid;
+    place-items: center;
+    transform: translateX(100%);
+    transition: transform 0.25s var(--ease);
+    opacity: 1;
+}
+.app-shell #saved-list li.app-del .row__del { transform: none; }
+.app-shell .row__del svg { width: 22px; height: 22px; }
+
+/* ═══ 10. THE GENERATOR'S DIALOGS (export, image) as native sheets ════ */
+
+html:is([data-platform="ios"], [data-platform="android"]) .sheet {
+    max-width: none;
+    width: 100%;
+    max-height: calc(100svh - var(--st) - 42px);
+    border: 0;
+    border-radius: 24px 24px 0 0;
+    padding: 20px 16px calc(var(--sb) + 24px);
+    font-family: var(--sys);
+}
+html[data-platform="android"] .sheet { border-radius: 28px 28px 0 0; background: var(--surface-sheet, var(--surface)); }
+html:is([data-platform="ios"], [data-platform="android"]) .sheet::backdrop { background: var(--scrim); backdrop-filter: none; }
+html[data-platform="ios"] .sheet__head { position: relative; justify-content: center; margin-bottom: 14px; }
+html[data-platform="ios"] .sheet__head h2 { font-family: var(--sys); font-size: 17px; font-weight: 700; letter-spacing: 0; }
+html[data-platform="android"] .sheet__head h2 { font-family: var(--syne); font-size: 22px; }
+html[data-platform="ios"] .sheet__close {
+    position: absolute;
+    right: 0;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    font-size: 20px;
+    color: var(--text);
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--glass-shadow);
+}
+html:is([data-platform="ios"], [data-platform="android"]) .sheet__close:hover { transform: none; }
+html:is([data-platform="ios"], [data-platform="android"]) #export-sheet .actions { display: none; }
+html:is([data-platform="ios"], [data-platform="android"]) .export-preview { height: 44px; border-radius: 12px; margin-bottom: 14px; }
+html:is([data-platform="ios"], [data-platform="android"]) .sheet .tab {
+    font-family: var(--sys);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    border-radius: 17px;
+    background: var(--surface);
+    border-color: transparent;
+    padding: 8px 13px;
+}
+html:is([data-platform="ios"], [data-platform="android"]) .sheet .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+html:is([data-platform="ios"], [data-platform="android"]) .sheet__close:focus:not(:focus-visible),
+html:is([data-platform="ios"], [data-platform="android"]) .sheet__close:focus { outline: none; }
+html[data-platform="android"] .sheet .tabs { gap: 0; border: 1px solid var(--outline); border-radius: 18px; margin: 0; padding: 0; overflow: hidden; }
+html[data-platform="android"] .sheet .tab { flex: 1; border-radius: 0; background: transparent; border-right: 1px solid var(--outline); padding: 8px 0; }
+html[data-platform="android"] .sheet .tab:last-child { border-right: 0; }
+html[data-platform="android"] .sheet .tab[aria-selected="true"] { background: var(--tonal); color: var(--on-tonal); border-color: var(--outline); }
+html:is([data-platform="ios"], [data-platform="android"]) .sheet .code {
+    margin-top: 12px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--surface);
+    font-size: 12px;
+    line-height: 1.65;
+    max-height: 28svh;
+}
+html[data-platform="android"] .sheet .code { background: var(--bg); }
+html:is([data-platform="ios"], [data-platform="android"]) #image-sheet .drop { border-radius: 16px; }
+html:is([data-platform="ios"], [data-platform="android"]) #image-sheet .btn { border-radius: 25px; height: 50px; padding: 0 22px; font-family: var(--sys); letter-spacing: 0; text-transform: none; }
+html:is([data-platform="ios"], [data-platform="android"]) #image-sheet .drop__text { font-family: var(--sys); }
+
+/* nothing saved yet: the generator's own message */
+.app-shell .saved__empty { color: var(--mid); font-size: 15px; text-align: center; padding: 40px 24px; line-height: 1.5; }
