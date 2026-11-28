@@ -12,7 +12,7 @@
     "ios:xtool:prep": "npm run build && npx cap sync ios && node scripts/xtool-prep.mjs",
     "ios:xtool": "npm run ios:xtool:prep && cd ios-xtool && xtool dev",
     "android": "npm run sync && npx cap open android",
-    "assets": "node scripts/make-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#0a0a0a' --iconBackgroundColorDark '#0a0a0a' --splashBackgroundColor '#f0eee8' --splashBackgroundColorDark '#1b1b1b'"
+    "assets": "node scripts/make-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#f0eee8' --splashBackgroundColorDark '#1b1b1b'"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

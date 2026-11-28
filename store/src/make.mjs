@@ -19,8 +19,8 @@ const CHROME =
   process.env.CHROME ||
   join(homedir(), '.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell');
 
-// the brand mandarin of the icon and wordmark; the app itself uses chalk
-const ACCENT = '#ff9466';
+// the orange of the P icon (scripts/make-assets.mjs); the app itself uses chalk
+const ACCENT = '#f2994c';
 const BG = '#1b1b1b';
 
 const SHOTS = ['01-generate', '02-edit', '03-export', '04-saved', '05-settings'];

@@ -1,9 +1,9 @@
 // Builds the source images in assets/ that `npx capacitor-assets generate`
 // turns into every iOS/Android icon and splash size, and writes the Android 12+
 // system splash icon (a vector of the same mark, light and dark).
-// The mark is Palette's logo (web/icons/favicon.svg): five rounded bars, four
-// quiet grey and the middle one in the accent, drawn in Slate's icon language
-// (near-black ground, one accent shape with a soft halo).
+// The mark is the "P" icon: five round-ended strokes (teal stem, top bar and
+// diagonal; purple stem and bowl bottom; orange diagonal; pink bowl) on white,
+// redrawn as a vector from the approved reference image.
 // Run: npm run assets
 import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -16,31 +16,28 @@ const res = join(root, 'android/app/src/main/res');
 await mkdir(out, { recursive: true });
 
 const SIZE = 1024;
-const BARS = 5;
-const BAR_W = 80;
-const GAP = 40;
-const BAR_H = 460; // same proportions as the favicon (22 wide × 18 tall)
-const RX = 30;
-const ACCENT_BAR = 2; // the middle one
-const HALO = 22; // halo reaches this far around the accent bar
-const MARK_W = BARS * BAR_W + (BARS - 1) * GAP; // 560
-const X0 = (SIZE - MARK_W) / 2;
-const Y0 = (SIZE - BAR_H) / 2;
+export const COLORS = { teal: '#1FAFA3', purple: '#8E5CC4', orange: '#F2994C', pink: '#E66A8F' };
+const SW = 36; // stroke width
 
-const bars = Array.from({ length: BARS }, (_, i) => ({ x: X0 + i * (BAR_W + GAP), y: Y0, w: BAR_W, h: BAR_H, r: RX }));
-const accentBar = bars[ACCENT_BAR];
-const halo = { x: accentBar.x - HALO, y: Y0 - HALO, w: BAR_W + 2 * HALO, h: BAR_H + 2 * HALO, r: RX + HALO };
-const greyBars = bars.filter((_, i) => i !== ACCENT_BAR);
+// The mark in 1024 units: [path, colour], bottom to top. Measured from the
+// reference (icon square 400 px → ×2.56) and kept where it puts the P, a
+// little right of centre.
+const STROKES = [
+  ['M287 842 L650 179', COLORS.orange], // the long diagonal, under everything
+  ['M279 825 V166 H591 M279 166 L586 579', COLORS.teal], // stem, top bar, inner diagonal
+  ['M443 855 V166 M443 584 H591', COLORS.purple], // second stem, bottom of the bowl
+  ['M591 166 A209 209 0 0 1 591 584', COLORS.pink], // the bowl
+];
+// bounding box of the drawn mark, strokes included (for the Android 12 circle)
+const BOX = { x0: 279 - SW / 2, x1: 591 + 209 + SW / 2, y0: 166 - SW / 2, y1: 855 + SW / 2 };
+// the point farthest from the box centre that ink reaches (top-left corner of the
+// stem and top bar), so the mark can be fitted inside a circle
+const FAR = { x: 279 - SW / 2, y: 166 - SW / 2 };
 
 /** The mark in 1024 units, as SVG. */
-function mark({ cells, accent }) {
-  const rect = (b, fill, extra = '') =>
-    `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${b.r}" fill="${fill}"${extra}/>`;
-  return (
-    greyBars.map((b) => rect(b, cells)).join('') +
-    rect(halo, accent, ' fill-opacity="0.18"') +
-    rect(accentBar, accent)
-  );
+function mark() {
+  return STROKES.map(([d, color]) =>
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${SW}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
 }
 
 // size: output px; scale: how much of the 1024-unit canvas the drawing fills
@@ -59,48 +56,46 @@ const render = (doc, file, { opaque = false } = {}) => {
   return (opaque ? img.removeAlpha() : img).png().toFile(join(out, file));
 };
 
-// Colours: the icon keeps the generator's near-black; the splash uses the app's
-// page backgrounds (Slate's neutrals, native/app.css) and the mandarin accent;
-// the light theme uses the darker accent shade, as css/style.css does.
-const ICON = { bg: '#0A0A0A', cells: '#5C5C66', accent: '#FF9466' };
-const DARK = { bg: '#1B1B1B', cells: '#5C5C66', accent: '#FF9466' };
-const LIGHT = { bg: '#F0EEE8', cells: '#8A8A94', accent: '#C2410C' };
+// Colours: the icon is white, as in the reference; the splash uses the app's
+// page backgrounds (Slate's neutrals, native/app.css). The P's colours read on both.
+const ICON_BG = '#FFFFFF';
+const DARK_BG = '#1B1B1B';
+const LIGHT_BG = '#F0EEE8';
 
 // iOS + legacy Android icon: the mark on a full square (iOS rounds the
 // corners itself and rejects transparency), 1024px
-await render(svgDoc({ size: 1024, bg: ICON.bg, body: mark(ICON) }), 'icon-only.png', { opaque: true });
+await render(svgDoc({ size: 1024, bg: ICON_BG, body: mark() }), 'icon-only.png', { opaque: true });
 
-// Android adaptive icon: background layer + foreground mark; it is shrunk into the
-// safe zone by capacitor-assets' 16.7% inset, so it matches icon-only.png
-await render(svgDoc({ size: 1024, bg: ICON.bg, body: '' }), 'icon-background.png', { opaque: true });
-await render(svgDoc({ size: 1024, body: mark(ICON) }), 'icon-foreground.png');
+// Android adaptive icon: background layer + foreground mark; capacitor-assets
+// insets the foreground by 16.7%, so the P sits in the launcher's safe zone
+await render(svgDoc({ size: 1024, bg: ICON_BG, body: '' }), 'icon-background.png', { opaque: true });
+await render(svgDoc({ size: 1024, body: mark() }), 'icon-foreground.png');
 
-// Splash: the mark centred on the page background (2732px, the largest iPad),
-// small enough to stay modest on phones.
-await render(svgDoc({ size: 2732, bg: LIGHT.bg, body: mark(LIGHT), scale: 0.36 }), 'splash.png', { opaque: true });
-await render(svgDoc({ size: 2732, bg: DARK.bg, body: mark(DARK), scale: 0.36 }), 'splash-dark.png', { opaque: true });
+// Splash: the P alone, centred on the page background (2732px, the largest
+// iPad), small enough to stay modest on phones.
+await render(svgDoc({ size: 2732, bg: LIGHT_BG, body: mark(), scale: 0.3 }), 'splash.png', { opaque: true });
+await render(svgDoc({ size: 2732, bg: DARK_BG, body: mark(), scale: 0.3 }), 'splash-dark.png', { opaque: true });
 
 // Android 12+ system splash: a vector of the same mark in the 108dp icon box.
-// Only the middle 72dp circle is shown, so the mark's corners stay within 33dp
-// of the centre.
-const halfDiagonal = Math.hypot(MARK_W / 2, BAR_H / 2);
-const S = +(33 / halfDiagonal).toFixed(5);
-const T = +(54 - (SIZE / 2) * S).toFixed(3);
-const path = (b) =>
-  `M${b.x + b.r},${b.y}h${b.w - 2 * b.r}a${b.r},${b.r} 0 0 1 ${b.r},${b.r}v${b.h - 2 * b.r}` +
-  `a${b.r},${b.r} 0 0 1 ${-b.r},${b.r}h${-(b.w - 2 * b.r)}a${b.r},${b.r} 0 0 1 ${-b.r},${-b.r}` +
-  `v${-(b.h - 2 * b.r)}a${b.r},${b.r} 0 0 1 ${b.r},${-b.r}z`;
-function splashVector({ cells, accent }) {
+// Only the middle 72dp circle is shown, so the mark is centred on its bounding
+// box and every inked point stays within 32dp of the centre.
+const cx = (BOX.x0 + BOX.x1) / 2;
+const cy = (BOX.y0 + BOX.y1) / 2;
+const reach = Math.hypot(FAR.x - cx, FAR.y - cy);
+const S = +(32 / reach).toFixed(5);
+const TX = +(54 - cx * S).toFixed(3);
+const TY = +(54 - cy * S).toFixed(3);
+function splashVector() {
+  const paths = STROKES.map(([d, color]) =>
+    `        <path android:strokeColor="${color}" android:strokeWidth="${SW}" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="${d}" />`).join('\n');
   return `<?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ splash icon: the five-bar mark, generated by scripts/make-assets.mjs
+<!-- Android 12+ splash icon: the P mark, generated by scripts/make-assets.mjs
      (npm run assets). Do not edit by hand. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:scaleX="${S}" android:scaleY="${S}" android:translateX="${T}" android:translateY="${T}">
-        <path android:fillColor="${cells}" android:pathData="${greyBars.map(path).join(' ')}" />
-        <path android:fillColor="${accent}" android:fillAlpha="0.18" android:pathData="${path(halo)}" />
-        <path android:fillColor="${accent}" android:pathData="${path(accentBar)}" />
+    <group android:scaleX="${S}" android:scaleY="${S}" android:translateX="${TX}" android:translateY="${TY}">
+${paths}
     </group>
 </vector>
 `;
@@ -110,11 +105,11 @@ const colors = (bg) => `<?xml version="1.0" encoding="utf-8"?>
     <color name="splash_background">${bg}</color>
 </resources>
 `;
-for (const [dir, theme] of [['', LIGHT], ['-night', DARK]]) {
+for (const [dir, bg] of [['', LIGHT_BG], ['-night', DARK_BG]]) {
   await mkdir(join(res, `drawable${dir}`), { recursive: true });
   await mkdir(join(res, `values${dir}`), { recursive: true });
-  await writeFile(join(res, `drawable${dir}/splash_mark.xml`), splashVector(theme));
-  await writeFile(join(res, `values${dir}/splash_colors.xml`), colors(theme.bg));
+  await writeFile(join(res, `drawable${dir}/splash_mark.xml`), splashVector());
+  await writeFile(join(res, `values${dir}/splash_colors.xml`), colors(bg));
 }
 
 console.log('assets/: icon-only, icon-foreground, icon-background, splash, splash-dark');
