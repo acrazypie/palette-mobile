@@ -3,7 +3,7 @@
 iOS and Android apps for [Palette](https://github.com/acrazypie/colorPaletteGenerator), the colour palette generator, built with Capacitor.
 The generator itself lives in the `web/` submodule and is never edited from here.
 
-> **Status: Phase 3 done (native integration).** The generator runs inside the app on Android with
+> **Status: Phase 4 done (icons and splash).** The generator runs inside the app on Android with
 > native storage, clipboard, file export, share, haptics, back button, status bar and splash.
 > iOS has never been built (see [`docs/IOS-TODO.md`](docs/IOS-TODO.md)).
 > Next phases are in [`docs/PLAN.md`](docs/PLAN.md); the repo follows the same shape as
@@ -27,11 +27,11 @@ npm ci
 | `npm run ios` | sync + open Xcode (macOS only) |
 | `WEB_DIR=../colorPaletteGenerator npm run sync` | build from a local, unpushed web checkout |
 | `PREVIEW=ios npm run build` | app UI in a desktop browser with a fake Capacitor (`python3 -m http.server -d www`); run `npm run build` again before syncing |
+| `npm run assets` | regenerate all icons and splash screens (and the Android 12+ splash vector) from the mark drawn in `scripts/make-assets.mjs` |
 
 Update the generator: `git submodule update --remote web && git add web && git commit`.
 
-Planned for later phases: `npm run ios:xtool` (iPhone from Linux), `npm run assets` (icons and
-splash from `scripts/make-assets.mjs`), `npm test` (in-app update rules).
+Planned for later phases: `npm run ios:xtool` (iPhone from Linux), `npm test` (in-app update rules).
 
 ## Android without Android Studio
 
@@ -48,6 +48,7 @@ Now:
 - `web/` — the generator (submodule, public repo)
 - `scripts/build-web.mjs` — the copy step (no bundler); ships `index.html`, `css/`, `js/`, `lang/`, `fonts/`, `icons/` only
 - `scripts/preview-stub.js` — fake Capacitor for `PREVIEW` builds
+- `scripts/make-assets.mjs` — draws the app icon (Palette's five-bar logo in Slate's icon style: grey bars, the middle one in mandarin with a halo) into `assets/` (icon, adaptive layers, light/dark splash) for `capacitor-assets`, and writes the Android 12+ splash icon `res/drawable(-night)/splash_mark.xml` and `res/values(-night)/splash_colors.xml` from the same numbers. The website keeps its own favicon
 - `native/bridge.js` — storage (Preferences, `window.PaletteStorage`), clipboard, file export and share, haptics (`window.PaletteNative`), Android back button, status bar, splash
 - `native/app.css` — app-only CSS (no selection/callout/overscroll), scoped to `html[data-platform="ios|android"]`; the generator's own CSS already handles safe areas
 - `android/app/src/main/java/com/egenesio/palette/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
@@ -56,7 +57,6 @@ Now:
 
 Planned:
 
-- `scripts/make-assets.mjs` — draws the app icon into `assets/` for `capacitor-assets`
 - `native/ui.js` — app-only markup hooks: top/bottom bars, Settings, sheets
 - `native/strings.js` — app-only strings in the generator's 6 languages
 - `native/updates.js` — in-app updates on Android from GitHub releases (ported from color-game-mobile)

@@ -8,7 +8,8 @@
     "build": "node scripts/build-web.mjs",
     "sync": "npm run build && npx cap sync",
     "ios": "npm run sync && npx cap open ios",
-    "android": "npm run sync && npx cap open android"
+    "android": "npm run sync && npx cap open android",
+    "assets": "node scripts/make-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#0a0a0a' --iconBackgroundColorDark '#0a0a0a' --splashBackgroundColor '#fafafa' --splashBackgroundColorDark '#0a0a0a'"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
@@ -24,7 +25,9 @@
     "@capacitor/status-bar": "^8.0.4"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.3",
+    "sharp": "^0.35.5",
     "typescript": "^5.9.3"
   }
 }
