@@ -1,5 +1,23 @@
 apply plugin: 'com.android.application'
 
+// Release signing (upload key for Play App Signing). The key never lives in
+// this repo. It comes from, in order:
+//   1. environment variables (CI): ANDROID_KEYSTORE_FILE, ANDROID_KEYSTORE_PASSWORD,
+//      ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (optional, defaults to the store password)
+//   2. android/keystore.properties (git-ignored), see keystore.properties.example
+// Without either, release builds are produced unsigned.
+def signingProps = new Properties()
+def signingPropsFile = rootProject.file('keystore.properties')
+if (signingPropsFile.exists()) {
+    signingPropsFile.withInputStream { signingProps.load(it) }
+}
+def signingValue = { String env, String prop -> System.getenv(env) ?: signingProps.getProperty(prop) }
+def releaseStoreFile = signingValue('ANDROID_KEYSTORE_FILE', 'storeFile')
+def releaseStorePassword = signingValue('ANDROID_KEYSTORE_PASSWORD', 'storePassword')
+def releaseKeyAlias = signingValue('ANDROID_KEY_ALIAS', 'keyAlias')
+def releaseKeyPassword = signingValue('ANDROID_KEY_PASSWORD', 'keyPassword') ?: releaseStorePassword
+def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias
+
 android {
     namespace = "com.egenesio.palette"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,8 +34,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseStoreFile.replaceFirst('^~', System.getProperty('user.home')))
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
