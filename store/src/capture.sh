@@ -25,7 +25,7 @@ $A shell am force-stop com.egenesio.palette
 $A shell am start -W -n com.egenesio.palette/.MainActivity >/dev/null
 sleep 4; fwd
 
-# the sample state: same palette as docs/mockups, a few saved ones, dark, mandarin
+# the sample state: same palette as docs/mockups, a few saved ones, dark
 js "(async () => {
   const day = 86400000, now = Date.now();
   const saved = [

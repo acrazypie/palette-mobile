@@ -13,7 +13,7 @@
 //     swatch's own hidden <input type=color>, so history and saving work as on
 //     the website; Cancel reverts, which leaves no history entry
 //   - Saved page (the generator's saved list, moved), Settings, pickers
-//   - accent colour (ten, mandarin by default), appearance, shake to generate
+//   - appearance, shake to generate (the accent is chalk, fixed)
 // Everything the generator does stays in the generator; this file only calls
 // window.Palette and clicks the generator's own controls.
 (function () {
@@ -95,42 +95,11 @@
         return '<button type="button" class="' + (cls || '') + '" data-act="' + act + '" data-a-label="' + label + '"' + (extra || '') + '>' + icon(ic) + '</button>';
     }
 
-    // ─── accent: Slate's ten, with mandarin (Palette's own) in apricot's place
-    var ACCENT_KEY = 'native:accent';
-    var ACCENTS = [
-        ['mandarin', '#ff9466', '#c2410c'],
-        ['teal', '#6bb6a3', '#2e7266'],
-        ['lime', '#d4ee5e', '#5a7000'],
-        ['violet', '#bb86fc', '#6a3fb8'],
-        ['amber', '#e0b84c', '#7f5d00'],
-        ['sage', '#8bc48a', '#2f7a34'],
-        ['pink', '#e58fb4', '#a8346a'],
-        ['coral', '#f0785a', '#a34a30'],
-        ['periwinkle', '#8fa8ff', '#3f55b8'],
-        ['chalk', '#f0eee8', '#1b1b1b'],
-    ];
-    var accentCss = document.createElement('style');
-    accentCss.textContent = ACCENTS.slice(1).map(function (a) {
-        var sel = 'html[data-platform][data-accent="' + a[0] + '"]';
-        return sel + ' { --accent: ' + a[1] + '; }\n' + sel + '[data-theme="light"] { --accent: ' + a[2] + '; }';
-    }).join('\n') +
-        // chalk is near the background, so its text has to flip
-        '\nhtml[data-platform][data-accent="chalk"] { --accent-ink: #1b1b1b; }' +
-        '\nhtml[data-platform][data-accent="chalk"][data-theme="light"] { --accent-ink: #f0eee8; }';
-    document.head.appendChild(accentCss);
-    function accent() {
-        var v = store.getItem(ACCENT_KEY);
-        return ACCENTS.some(function (a) { return a[0] === v; }) ? v : 'mandarin';
-    }
-    function applyAccent() {
-        var v = accent();
-        if (v === 'mandarin') delete root.dataset.accent;
-        else root.dataset.accent = v;
-    }
-    // the app's storage loads asynchronously (native/bridge.js); the splash
-    // screen still covers the page until it has, so apply once it is ready
-    applyAccent();
-    Promise.resolve(store.ready).then(applyAccent);
+    // ─── accent: chalk, fixed (native/app.css). Earlier builds let you pick one
+    // of ten and saved it here; forget that choice.
+    Promise.resolve(store.ready).then(function () {
+        if (store.getItem('native:accent') != null && store.removeItem) store.removeItem('native:accent');
+    });
 
     // ─── appearance: System (no saved theme) / Light / Dark ──────────────
     var BG = { dark: '#1b1b1b', light: '#f0eee8' };
@@ -601,9 +570,6 @@
             '</div>' +
             '<h3 class="app-sec" data-a="look"></h3><div class="app-list">' +
             row('sun', 'appearance', value('app-v-appearance'), 'data-pick="appearance" role="button"') +
-            '<div class="app-row app-row--accent">' + (IOS ? '<span class="app-tile app-tile--accent">' + icon('palette', 17) + '</span>' : icon('palette', 22)) +
-            '<span data-a="accent"></span><span class="app-value"><span class="app-v-accent"></span></span>' +
-            '<div class="app-swatches" role="radiogroup"></div></div>' +
             row('globe', 'language', value('app-v-language'), 'data-pick="language" role="button"') +
             '</div>' +
             '<h3 class="app-sec" data-a="about"></h3><div class="app-list">' +
@@ -621,23 +587,8 @@
         var s = layer(IOS ? 'sheet' : 'page', html);
         s.classList.add('app-settings-layer');
         ui.settings = s;
-        var swatches = $('.app-swatches', s);
-        ACCENTS.forEach(function (a) {
-            var b = el('<button type="button" class="app-swatch" role="radio" aria-checked="false"></button>');
-            b.dataset.accent = a[0];
-            b.style.setProperty('--sw', a[1]);
-            b.style.setProperty('--sw-light', a[2]);
-            swatches.appendChild(b);
-        });
         s.addEventListener('click', function (e) {
             if (e.target.closest('[data-act="settings-close"]')) return closeLayer(s);
-            var a = e.target.closest('.app-swatch');
-            if (a) {
-                store.setItem(ACCENT_KEY, a.dataset.accent);
-                applyAccent();
-                if (native().lock) native().lock();
-                return paintSettings();
-            }
             var t = e.target.closest('[data-switch]');
             if (t) return toggleSwitch(t.dataset.switch);
             var p = e.target.closest('[data-pick]');
@@ -704,12 +655,6 @@
         $('[data-switch="shake"]', s).setAttribute('aria-checked', String(shakeOn()));
         $('.app-v-format', s).textContent = currentFormat().toUpperCase();
         $('.app-v-appearance', s).textContent = A(appearance());
-        var acc = accent();
-        $('.app-v-accent', s).textContent = A(acc);
-        $$('.app-swatch', s).forEach(function (b) {
-            b.setAttribute('aria-checked', String(b.dataset.accent === acc));
-            b.setAttribute('aria-label', A(b.dataset.accent));
-        });
         var l = root.getAttribute('lang');
         var cur = langs().filter(function (x) { return x.value === l; })[0];
         $('.app-v-language', s).textContent = cur ? cur.label : l;

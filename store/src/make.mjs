@@ -19,6 +19,7 @@ const CHROME =
   process.env.CHROME ||
   join(homedir(), '.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell');
 
+// the brand mandarin of the icon and wordmark; the app itself uses chalk
 const ACCENT = '#ff9466';
 const BG = '#1b1b1b';
 
@@ -29,14 +30,14 @@ const CAPTIONS = {
     ['Hue · shades · contrast', 'Every colour,', 'just right.'],
     ['CSS · Tailwind · JSON · PNG', 'Straight', 'to code.'],
     ['Saved on your device', 'Keep the ones', 'you love.'],
-    ['Ten accents · six languages', 'Make it', 'yours.'],
+    ['Light & dark · six languages', 'Make it', 'yours.'],
   ],
   it: [
     ['Gratis · senza pubblicità · offline', 'Palette in', 'un tocco.'],
     ['Tinta · sfumature · contrasto', 'Ogni colore,', 'al punto giusto.'],
     ['CSS · Tailwind · JSON · PNG', 'Dritto', 'nel codice.'],
     ['Salvate sul tuo dispositivo', 'Tieni quelle', 'che ami.'],
-    ['Dieci colori · sei lingue', 'Fallo', 'tuo.'],
+    ['Chiaro e scuro · sei lingue', 'Fallo', 'tuo.'],
   ],
 };
 const TAGLINE = { en: 'Harmonious colour palettes', it: 'Palette di colori armoniose' };

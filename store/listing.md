@@ -50,7 +50,6 @@ Save palettes on your device and open them again with a tap. Undo and redo every
 
 MAKE IT YOURS
 • Light and dark themes, or follow the system
-• Ten accent colours
 • English, Italiano, Français, Deutsch, Español and 日本語
 
 PRIVATE BY DESIGN
@@ -109,7 +108,6 @@ Salva le palette sul dispositivo e riaprile con un tocco. Annulla e ripeti ogni 
 
 FALLA TUA
 • Tema chiaro e scuro, o quello di sistema
-• Dieci colori principali
 • Italiano, English, Français, Deutsch, Español e 日本語
 
 PRIVATA PER SCELTA
