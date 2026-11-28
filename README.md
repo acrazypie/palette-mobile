@@ -3,10 +3,10 @@
 iOS and Android apps for [Palette](https://github.com/acrazypie/colorPaletteGenerator), the colour palette generator, built with Capacitor.
 The generator itself lives in the `web/` submodule and is never edited from here.
 
-> **Status: all eight phases done.** Android is tested on the emulator; iOS builds in CI but has not run on a device yet (`docs/IOS-XTOOL.md`). Not released yet. The generator runs inside the app on Android with
-> native storage, clipboard, file export, share, haptics, back button, status bar and splash.
-> iOS has never been built (see [`docs/IOS-TODO.md`](docs/IOS-TODO.md)).
-> Next phases are in [`docs/PLAN.md`](docs/PLAN.md); the repo follows the same shape as
+> **Status: all eight phases of [`docs/PLAN.md`](docs/PLAN.md) are done; not released yet.**
+> Android is tested on the emulator. iOS builds in CI but has not run on a device yet
+> (see [`docs/IOS-TODO.md`](docs/IOS-TODO.md) and [`docs/IOS-XTOOL.md`](docs/IOS-XTOOL.md)).
+> The repo follows the same shape as
 > [color-game-mobile](https://github.com/acrazypie/color-game-mobile)
 > and [sudoku-mobile](https://github.com/acrazypie/sudoku-mobile).
 
