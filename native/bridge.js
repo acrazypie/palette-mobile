@@ -217,6 +217,8 @@
         saved: function (isSaved) {
             if (isSaved) haptic(function (h) { return h.notification({ type: 'SUCCESS' }); });
             else tap('LIGHT');
+            // native/ui.js counts saves for the Ko-fi pop-up
+            document.dispatchEvent(new CustomEvent('palette:saved', { detail: { isSaved: isSaved } }));
         },
 
         // after every render: native/ui.js updates its bars from this

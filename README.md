@@ -91,6 +91,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - Edit colour drives the swatch's own hidden colour input, so a whole edit is one undo step; Cancel (Android) puts the colour back and leaves no undo step. The base colour chip opens the same sheet for the base colour.
 - Hold a band to drag it (forwarded to the generator's drag handle); hold a saved palette to show its delete button.
 - Settings: Haptics, Shake to generate (`native:shake`, devicemotion; iOS asks for motion access when it is turned on), Copy colours as HEX/RGB/HSL (the generator's own setting), Appearance System/Light/Dark (System clears the saved `theme`), Accent (`native:accent`: mandarin by default, or Slate's teal, lime, violet, amber, sage, pink, coral, periwinkle, chalk), Language, links to the website and Ko-fi.
+- Ko-fi pop-up: right after saving a palette, from the 3rd save, at least 5 saves since it last showed, then a 1 in 4 chance (color-game-mobile's rules, with saves instead of games); "Don't show this again" turns it off for good. Keys: `native:saves`, `native:kofiLast`, `native:kofiNever`.
 - In-app updates (Android only; iOS updates will come from the App Store): `native:updateCheck` holds the last check. Settings › About › Updates shows the status, Install / Check now, and a dot on ⋮ while an update waits. Android asks once to allow installs from Palette, then confirms the install itself.
 - Android back: closes a picker / menu / Edit colour / Saved / Settings first, then the generator's sheets, then exits.
 

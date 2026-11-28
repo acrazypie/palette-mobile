@@ -258,6 +258,7 @@
         buildEdit();
         buildSaved();
         buildSettings();
+        buildKofi();
 
         // one listener for every data-act button the app adds
         document.addEventListener('click', onAct);
@@ -822,6 +823,52 @@
         paintUpdates();
     }
 
+    // ─── Ko-fi pop-up: now and then right after saving a palette ─────────
+    // Same rules as color-game-mobile (where it follows a game): from the 3rd
+    // save, at least 5 saves since it last showed, then a 1 in 4 chance;
+    // "Don't show this again" turns it off for good.
+    var KOFI_SAVES = 'native:saves'; // palettes saved, ever
+    var KOFI_LAST = 'native:kofiLast'; // saves when it last showed
+    var KOFI_NEVER = 'native:kofiNever';
+    var kofiTimer = null;
+    function buildKofi() {
+        var k = layer('kofi',
+            '<span class="app-kofi__icon">' + icon('heart', 26, true) + '</span>' +
+            '<h2 data-a="kofiTitle"></h2><p data-a="kofiText"></p>' +
+            '<label class="app-kofi__never"><input type="checkbox"><span data-a="neverAgain"></span></label>' +
+            '<div class="app-kofi__actions">' +
+            '<button type="button" class="app-quiet app-kofi__later" data-a="notNow"></button>' +
+            '<a class="app-primary app-kofi__go" href="https://ko-fi.com/egenesio" data-a="support"></a></div>');
+        k.classList.add('app-kofi');
+        ui.kofi = k;
+        // closing it any way (Not now, scrim, back) keeps the checkbox choice
+        k.onclose = function () {
+            if ($('.app-kofi__never input', k).checked) store.setItem(KOFI_NEVER, '1');
+        };
+        $('.app-kofi__later', k).addEventListener('click', function () { closeLayer(k); });
+        // the link opens Ko-fi in the browser; close the pop-up behind it
+        $('.app-kofi__go', k).addEventListener('click', function () { setTimeout(function () { closeLayer(k); }, 300); });
+    }
+    function onSaved(e) {
+        if (!e.detail || !e.detail.isSaved) return;
+        var saves = (parseInt(store.getItem(KOFI_SAVES), 10) || 0) + 1;
+        store.setItem(KOFI_SAVES, String(saves));
+        if (store.getItem(KOFI_NEVER) === '1' || saves < 3) return;
+        var last = parseInt(store.getItem(KOFI_LAST), 10) || 0;
+        if (last && saves - last < 5) return;
+        if (Math.random() >= 0.25) return;
+        clearTimeout(kofiTimer);
+        // a moment later, so the "saved" toast lands first
+        kofiTimer = setTimeout(function () {
+            kofiTimer = null;
+            var dialogOpen = Array.prototype.some.call(document.querySelectorAll('dialog'), function (d) { return d.open; });
+            if (stack.length || dialogOpen) return;
+            store.setItem(KOFI_LAST, String(saves));
+            $('.app-kofi__never input', ui.kofi).checked = false;
+            openLayer(ui.kofi);
+        }, 1200);
+    }
+
     // ─── back button (called by native/bridge.js) ────────────────────────
     window.PaletteUI = {
         back: function () {
@@ -848,6 +895,7 @@
         paintTexts();
         onState(window.Palette.info());
         document.addEventListener('palette:state', function (e) { onState(e.detail); });
+        document.addEventListener('palette:saved', onSaved);
         document.addEventListener('langchange', function () { setTimeout(paintTexts, 0); });
         document.body.classList.add('app-ready');
     });

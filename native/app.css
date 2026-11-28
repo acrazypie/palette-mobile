@@ -799,3 +799,45 @@ html:is([data-platform="ios"], [data-platform="android"]) #image-sheet .drop__te
     box-shadow: 0 0 0 2px var(--bg);
 }
 .app-menu__item.app-badge::after { top: 50%; right: 18px; margin-top: -4px; box-shadow: none; }
+
+/* ═══ 12. KO-FI POP-UP (a centred dialog on both platforms) ══════════ */
+
+.app-layer--kofi { z-index: 1100; }
+.app-layer--kofi .app-panel {
+    left: 50%;
+    top: 50%;
+    width: min(calc(100% - 48px), 360px);
+    max-height: calc(100svh - var(--st) - var(--sb) - 48px);
+    padding: 28px 22px 20px;
+    border-radius: 28px;
+    background: var(--surface);
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.94);
+}
+.app-layer--kofi.open .app-panel { opacity: 1; transform: translate(-50%, -50%); }
+.app-kofi__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: #ff4f7b;
+    color: #fff;
+}
+.app-kofi h2 { margin-bottom: 8px; font-family: var(--syne); font-size: 1.5rem; letter-spacing: -0.02em; }
+.app-kofi p { margin: 0 auto 18px; max-width: 30ch; font-size: 0.98rem; line-height: 1.45; color: var(--mid); }
+.app-kofi__never {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+.app-kofi__never input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.app-kofi__actions { display: flex; gap: 10px; }
+.app-kofi__actions > * { flex: 1; height: 50px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.app-kofi__go { flex: 1.4; }
