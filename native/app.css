@@ -290,6 +290,9 @@ html[data-platform="android"] .app-dot { border-radius: 6px; }
 .app-chip--icon { width: 36px; padding: 0 !important; justify-content: center; }
 /* the generator's harmony <select>, as a chip */
 .app-shell .app-chip--select { position: relative; padding-right: 30px; }
+/* the select only shows the value; native/ui.js opens the app's picker on tap */
+.app-shell .app-chip--select { cursor: pointer; }
+.app-shell .app-chip--select select { pointer-events: none; }
 .app-shell .app-chip--select select {
     appearance: none;
     -webkit-appearance: none;

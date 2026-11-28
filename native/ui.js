@@ -192,6 +192,10 @@
         stepper.classList.add('app-chip', 'app-chip--step');
         $('#count-dec').innerHTML = icon('down', 16).replace(P.down, 'M5 12h14');
         $('#count-inc').innerHTML = icon('down', 16).replace(P.down, 'M12 5v14M5 12h14');
+        // the <select> itself never opens (Android's WebView draws its own grey
+        // menu for it): a tap on the chip opens the app's picker instead
+        selectWrap.setAttribute('role', 'button');
+        selectWrap.addEventListener('click', openScheme);
         ctl.appendChild(selectWrap);
         ctl.appendChild(stepper);
         ctl.appendChild(el('<button type="button" class="app-chip app-chip--icon" data-act="image" data-a-label="photo">' + icon('camera', 18) + '</button>'));
@@ -473,6 +477,18 @@
             e.preventDefault();
             openEdit(+sw.dataset.i);
         }, true);
+    }
+
+    // ─── harmony picker: the generator's own <select>, chosen in the app's picker
+    function openScheme() {
+        var select = $('#scheme');
+        openPicker(T('scheme'), Array.prototype.map.call(select.options, function (o) { return { value: o.value, label: o.textContent }; }),
+            select.value,
+            function (v) {
+                if (v === select.value) return;
+                select.value = v;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            });
     }
 
     // ─── vision picker (the generator's own colour-blind preview tabs) ───
