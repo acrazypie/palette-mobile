@@ -38,6 +38,12 @@ jobs:
             echo "::error::Signing secrets are missing (see the comment at the top of release.yml)"
             exit 1
           fi
+          # a pasted value can pick up stray characters; set it straight from the file:
+          # base64 -w0 ~/keys/palette-upload.jks | gh secret set ANDROID_KEYSTORE_BASE64
+          if ! echo "$KS" | base64 -d > /dev/null 2>&1; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not valid base64. Set it with: base64 -w0 ~/keys/palette-upload.jks | gh secret set ANDROID_KEYSTORE_BASE64"
+            exit 1
+          fi
 
       - uses: actions/setup-node@v4
         with:
