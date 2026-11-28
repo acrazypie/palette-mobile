@@ -3,7 +3,7 @@
 iOS and Android apps for [Palette](https://github.com/acrazypie/colorPaletteGenerator), the colour palette generator, built with Capacitor.
 The generator itself lives in the `web/` submodule and is never edited from here.
 
-> **Status: Phase 6 done (CI and release signing).** The generator runs inside the app on Android with
+> **Status: Phase 7 done (iPhone testing from Linux, set up but not yet run).** The generator runs inside the app on Android with
 > native storage, clipboard, file export, share, haptics, back button, status bar and splash.
 > iOS has never been built (see [`docs/IOS-TODO.md`](docs/IOS-TODO.md)).
 > Next phases are in [`docs/PLAN.md`](docs/PLAN.md); the repo follows the same shape as
@@ -25,13 +25,14 @@ npm ci
 | `npm run sync` | build + `cap sync` (copies into the native projects) |
 | `npm run android` | sync + open Android Studio |
 | `npm run ios` | sync + open Xcode (macOS only) |
+| `npm run ios:xtool` | build and install on a USB iPhone from Linux with xtool (`docs/IOS-XTOOL.md`); `ios:xtool:prep` only prepares the files |
 | `WEB_DIR=../colorPaletteGenerator npm run sync` | build from a local, unpushed web checkout |
 | `PREVIEW=ios npm run build` | app UI in a desktop browser with a fake Capacitor (`python3 -m http.server -d www`); run `npm run build` again before syncing |
 | `npm run assets` | regenerate all icons and splash screens (and the Android 12+ splash vector) from the mark drawn in `scripts/make-assets.mjs` |
 
 Update the generator: `git submodule update --remote web && git add web && git commit`.
 
-Planned for later phases: `npm run ios:xtool` (iPhone from Linux), `npm test` (in-app update rules).
+Planned: `npm test` (in-app update rules, with in-app updates).
 
 ## Releasing Android
 
@@ -71,6 +72,8 @@ Now:
 - `docs/mockups/` — the Phase 5 design, iOS and Android; `node docs/mockups/src/make.mjs` renders them again (headless Chrome)
 - `android/app/src/main/java/com/egenesio/palette/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
 - `docs/IOS-TODO.md` — what's needed to build and test on iOS
+- `docs/IOS-XTOOL.md` — testing on an iPhone from Linux with xtool (setup, build route, what to test, risks)
+- `ios-xtool/` — SwiftPM wrapper that xtool builds (uses `ios/App/CapApp-SPM`, bundle ID `com.egenesio.palette.dev`); `scripts/xtool-prep.mjs` fills its git-ignored `Resources/`
 - `android/`, `ios/` — generated native projects (committed), app id `com.egenesio.palette`
 
 Planned:

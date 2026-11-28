@@ -1,0 +1,11 @@
+version: 1
+# .dev so a free Apple ID never claims the real com.egenesio.palette
+bundleID: com.egenesio.palette.dev
+infoPath: Info.plist
+iconPath: ../assets/icon-only.png
+# filled by scripts/xtool-prep.mjs (npm run ios:xtool:prep); copied to the app root
+resources:
+  - Resources/public
+  - Resources/capacitor.config.json
+  - Resources/config.xml
+  - Resources/Splash.png
