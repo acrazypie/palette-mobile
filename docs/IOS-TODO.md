@@ -1,9 +1,9 @@
 # iOS: what's needed to continue
 
 Everything for iOS is already in the repo (`ios/` project, plugins, `native/bridge.js`),
-but it has **never been built or run**: iOS builds need macOS + Xcode, and this
-project is developed on Linux. The CI Simulator build (Phase 6) proves it compiles (it passes);
-device testing needs a Mac or xtool (see [`IOS-XTOOL.md`](IOS-XTOOL.md)).
+but it has **never been run**: iOS builds need macOS + Xcode, and this project is
+developed on Linux. The CI Simulator build (Phase 6, `macos-latest`) proves it compiles;
+running it needs a Mac, or xtool on an iPhone (see [`IOS-XTOOL.md`](IOS-XTOOL.md)).
 
 ## What I need from you
 
