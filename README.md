@@ -80,7 +80,7 @@ Planned:
 
 - `native/updates.js` — in-app updates on Android from GitHub releases (ported from color-game-mobile)
 - `docs/` — plan, iOS notes, mockups
-- `store/` — Google Play listing (`listing.md`, English and Italian), privacy policy text (`privacy.md`), icon, feature graphic and phone / 7" / 10" screenshots (Italian ones in `store/it/`); `store/src/` rebuilds them from emulator captures
+- `store/` — Google Play listing (`listing.md`, English and Italian), icon, feature graphic and phone / 7" / 10" screenshots (Italian ones in `store/it/`); `store/src/` rebuilds them from emulator captures
 
 ## App behaviour
 

@@ -136,7 +136,7 @@ To rebuild them: `store/src/capture.sh <en|it> store/src/raw/<lang>` on the emul
 
 ## App content (Play Console › Policy › App content)
 
-- **Privacy policy:** needs a public URL. The text is in [`privacy.md`](privacy.md); suggested home: `https://palette.egenesio.com/privacy/`. Not online yet.
+- **Privacy policy:** https://apps.egenesio.com/palette/privacy (terms: https://apps.egenesio.com/palette/terms). No trailing slash: with one, both pages 404. The text lives in the landing-apps repo, `js/legal/palette.js`.
 - **Ads:** No.
 - **App access:** All functionality is available without special access.
 - **Target audience:** 13+ (a design tool, not made for children).
@@ -149,5 +149,5 @@ To rebuild them: `store/src/capture.sh <en|it> store/src/raw/<lang>` on the emul
 ## Other fields
 
 - Category: Apps → Art & Design (or Tools). Tags: Design, Colour, Productivity.
-- Website: https://palette.egenesio.com
+- Website: https://apps.egenesio.com/palette
 - Email: required by Play; use the one in your developer account.
