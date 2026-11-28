@@ -38,6 +38,23 @@
                     return ok({ uri: 'file:///preview/' + o.path });
                 },
             },
+            // in-app updates: pretend to download, never installs anything
+            ApkInstaller: {
+                canInstall: function () { return ok({ allowed: true }); },
+                openInstallSettings: function () { console.log('[updates] open install settings'); return ok(); },
+                addListener: function (e, fn) { (listeners['apk:' + e] = listeners['apk:' + e] || []).push(fn); return ok({ remove: function () {} }); },
+                install: function (o) {
+                    console.log('[updates] install', o.fileName, o.sha256);
+                    return new Promise(function (resolve) {
+                        var got = 0;
+                        var t = setInterval(function () {
+                            got += 1000000;
+                            (listeners['apk:progress'] || []).forEach(function (f) { f({ received: got, total: 4000000 }); });
+                            if (got >= 4000000) { clearInterval(t); resolve({ started: true }); }
+                        }, 300);
+                    });
+                },
+            },
             Share: { share: function (o) { console.log('[share]', o.title, o.text, o.url || o.files); return ok({}); } },
             StatusBar: { setStyle: function () { return ok(); } },
             SplashScreen: { hide: function () { return ok(); } },

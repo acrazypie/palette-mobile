@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-web.mjs",
+    "test": "node scripts/test-update.mjs",
     "sync": "npm run build && npx cap sync",
     "ios": "npm run sync && npx cap open ios",
     "ios:xtool:prep": "npm run build && npx cap sync ios && node scripts/xtool-prep.mjs",

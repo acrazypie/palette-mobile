@@ -81,6 +81,7 @@
         coffee: 'M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM6 2v3M10 2v3M14 2v3',
         link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
         image: 'M3 3h18v18H3zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM21 15l-5-5L5 21',
+        refresh: 'M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5',
         palette: 'M12 22a10 10 0 1 1 10-10c0 2.5-2 3.5-4 3.5h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22ZM7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01M17 11.5h.01',
     };
     function icon(name, size, fill) {
@@ -607,7 +608,15 @@
             '<h3 class="app-sec" data-a="about"></h3><div class="app-list">' +
             '<a class="app-row" href="https://palette.egenesio.com/">' + (IOS ? '<span class="app-tile" style="background:' + TILE.link + '">' + icon('link', 17) + '</span>' : icon('link', 22)) + '<span data-a="website"></span>' + value('') + '</a>' +
             '<a class="app-row" href="https://ko-fi.com/egenesio">' + (IOS ? '<span class="app-tile" style="background:' + TILE.coffee + '">' + icon('coffee', 17) + '</span>' : icon('coffee', 22)) + '<span data-a="kofi"></span>' + value('') + '</a>' +
-            '</div><p class="app-foot"><span class="app-version">Palette</span> · <span data-a="foot"></span></p></div>';
+            // in-app updates are Android only (iOS updates come from the App Store)
+            (window.PaletteAppUpdates
+                ? '<div class="app-row app-row--updates" role="button" tabindex="0">' + icon('refresh', 22) +
+                  '<span class="app-row__text"><span data-a="updates"></span><small class="app-row__sub"></small></span>' +
+                  '<span class="app-row__action" hidden></span></div>'
+                : '') +
+            '</div>' +
+            (window.PaletteAppUpdates ? '<p class="app-note" data-a="updatesNote"></p>' : '') +
+            '<p class="app-foot"><span class="app-version">Palette</span> · <span data-a="foot"></span></p></div>';
         var s = layer(IOS ? 'sheet' : 'page', html);
         s.classList.add('app-settings-layer');
         ui.settings = s;
@@ -632,7 +641,14 @@
             if (t) return toggleSwitch(t.dataset.switch);
             var p = e.target.closest('[data-pick]');
             if (p) return pick(p.dataset.pick);
+            // Updates row: install when there is an update, else check now
+            if (e.target.closest('.app-row--updates')) {
+                var k = Upd.status().kind;
+                if (k === 'available' || k === 'needsPermission') Upd.install();
+                else if (k !== 'checking' && k !== 'installing') Upd.check();
+            }
         });
+        if (Upd) Upd.onChange(paintUpdates);
         if (window.Capacitor && window.Capacitor.Plugins.App) {
             window.Capacitor.Plugins.App.getInfo().then(function (i) {
                 $('.app-version', s).textContent = 'Palette ' + i.version;
@@ -642,6 +658,33 @@
     function openSettings() {
         paintSettings();
         openLayer(ui.settings);
+        // Settings shows the update status: check unless it is fresh or busy
+        if (Upd && ['idle', 'error'].indexOf(Upd.status().kind) !== -1) Upd.check();
+    }
+
+    // ─── in-app updates (Android): native/updates.js does the work; the
+    // Settings row shows its status, and a dot on ⋮ / Settings says one waits
+    var Upd = window.PaletteAppUpdates;
+    function paintUpdates() {
+        if (!Upd || !ui.settings) return;
+        var row = $('.app-row--updates', ui.settings);
+        var s = Upd.status();
+        var k = s.kind;
+        $('.app-row__sub', row).textContent = k === 'upToDate' ? A('upToDate', { version: s.version })
+            : k === 'available' ? A('updateAvailable', { version: s.update.version })
+            : k === 'needsPermission' ? A('needsPermission')
+            : k === 'installing' ? A('downloading', { percent: s.total ? Math.round((s.received / s.total) * 100) : 0 })
+            : k === 'error' ? A('updateError', { message: s.message })
+            : A('checking');
+        var action = $('.app-row__action', row);
+        var waiting = k === 'available' || k === 'needsPermission';
+        action.textContent = waiting ? A('install') : k === 'upToDate' || k === 'error' ? A('checkNow') : '';
+        action.classList.toggle('is-primary', waiting);
+        action.hidden = !action.textContent;
+        row.setAttribute('aria-busy', String(k === 'checking' || k === 'installing'));
+        $$('[data-act="menu"], .app-menu [data-act="settings"], .app-top [data-act="settings"]').forEach(function (b) {
+            b.classList.toggle('app-badge', waiting);
+        });
     }
     var FORMATS = ['hex', 'rgb', 'hsl'];
     function currentFormat() {
@@ -776,6 +819,7 @@
         });
         if (ui.settings && !ui.settings.hidden) paintSettings();
         if (ui.saved) paintSavedCount();
+        paintUpdates();
     }
 
     // ─── back button (called by native/bridge.js) ────────────────────────

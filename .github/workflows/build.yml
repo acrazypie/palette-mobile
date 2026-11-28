@@ -29,6 +29,7 @@ jobs:
           java-version: 21
           cache: gradle
       - run: npm ci
+      - run: npm test
       - run: npm run build && npx cap sync android
       - name: Build debug APK
         run: ./gradlew assembleDebug
